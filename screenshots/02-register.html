@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>InterviewPilot - 创建账号</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f0f2f5;
+    width: 1440px;
+    height: 900px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Background decoration */
+  .bg-decoration {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .bg-decoration .circle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.5;
+  }
+  .bg-decoration .circle:nth-child(1) {
+    width: 400px; height: 400px;
+    background: rgba(102,126,234,0.3);
+    top: -100px; right: -100px;
+  }
+  .bg-decoration .circle:nth-child(2) {
+    width: 300px; height: 300px;
+    background: rgba(118,75,162,0.2);
+    bottom: -50px; left: -50px;
+  }
+  .bg-decoration .circle:nth-child(3) {
+    width: 200px; height: 200px;
+    background: rgba(240,147,251,0.2);
+    top: 50%; left: 20%;
+  }
+
+  /* Register Card */
+  .register-card {
+    position: relative;
+    z-index: 1;
+    background: white;
+    border-radius: 24px;
+    padding: 48px;
+    width: 440px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+  }
+  .register-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .register-header .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #1a1a2e;
+    margin-bottom: 24px;
+  }
+  .register-header .logo .icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 18px; font-weight: 800;
+  }
+  .register-header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+  }
+  .register-header p {
+    font-size: 14px;
+    color: #888;
+  }
+
+  /* Form */
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+  }
+  .input-wrapper {
+    position: relative;
+  }
+  .input-wrapper .prefix-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #aaa;
+  }
+  .form-input {
+    width: 100%;
+    padding: 12px 14px 12px 44px;
+    border: 2px solid #e8eaed;
+    border-radius: 12px;
+    font-size: 15px;
+    color: #333;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fafafa;
+  }
+  .form-input:focus {
+    border-color: #667eea;
+    background: white;
+  }
+  .form-input::placeholder {
+    color: #bbb;
+  }
+
+  .password-strength {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .password-strength .bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: #e8eaed;
+  }
+  .password-strength .bar.active:nth-child(1) { background: #f5576c; }
+  .password-strength .bar.active:nth-child(2) { background: #f093fb; }
+  .password-strength .bar.active:nth-child(3) { background: #667eea; }
+  .password-strength .bar.active:nth-child(4) { background: #43e97b; }
+  .strength-text {
+    font-size: 12px;
+    color: #667eea;
+    margin-top: 4px;
+  }
+
+  .btn-register {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    box-shadow: 0 4px 20px rgba(102,126,234,0.3);
+    transition: transform 0.2s;
+  }
+  .btn-register:hover {
+    transform: translateY(-1px);
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e8eaed;
+  }
+  .divider span {
+    font-size: 13px;
+    color: #aaa;
+  }
+
+  .social-buttons {
+    display: flex;
+    gap: 12px;
+  }
+  .social-btn {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #e8eaed;
+    border-radius: 12px;
+    background: white;
+    font-size: 14px;
+    color: #555;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: border-color 0.2s;
+  }
+  .social-btn:hover { border-color: #667eea; }
+
+  .login-link {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 14px;
+    color: #888;
+  }
+  .login-link a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <div class="bg-decoration">
+    <div class="circle"></div>
+    <div class="circle"></div>
+    <div class="circle"></div>
+  </div>
+
+  <div class="register-card">
+    <div class="register-header">
+      <div class="logo">
+        <div class="icon">IP</div>
+        InterviewPilot
+      </div>
+      <h1>创建账号</h1>
+      <p>开始你的 AI 面试模拟之旅</p>
+    </div>
+
+    <form>
+      <div class="form-group">
+        <label>邮箱地址</label>
+        <div class="input-wrapper">
+          <span class="prefix-icon">&#9993;</span>
+          <input type="email" class="form-input" placeholder="请输入邮箱地址" value="developer@example.com">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>用户名</label>
+        <div class="input-wrapper">
+          <span class="prefix-icon">&#128100;</span>
+          <input type="text" class="form-input" placeholder="请输入用户名" value="gopher_dev">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>密码</label>
+        <div class="input-wrapper">
+          <span class="prefix-icon">&#128274;</span>
+          <input type="password" class="form-input" placeholder="请输入密码（至少8位）" value="••••••••">
+        </div>
+        <div class="password-strength">
+          <div class="bar active"></div>
+          <div class="bar active"></div>
+          <div class="bar active"></div>
+          <div class="bar"></div>
+        </div>
+        <div class="strength-text">密码强度：中等</div>
+      </div>
+
+      <button type="button" class="btn-register">创建账号</button>
+    </form>
+
+    <div class="divider">
+      <span>或使用以下方式注册</span>
+    </div>
+
+    <div class="social-buttons">
+      <button class="social-btn">
+        <span style="font-size:18px">&#128247;</span>
+        微信
+      </button>
+      <button class="social-btn">
+        <span style="font-size:18px">&#127760;</span>
+        GitHub
+      </button>
+      <button class="social-btn">
+        <span style="font-size:18px">&#128231;</span>
+        Google
+      </button>
+    </div>
+
+    <div class="login-link">
+      已有账号？<a href="#">立即登录</a>
+    </div>
+  </div>
+</body>
+</html>

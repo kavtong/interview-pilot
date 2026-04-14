@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>InterviewPilot - 代码编辑器</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #1e1e1e;
+    width: 1440px;
+    height: 900px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Title Bar */
+  .title-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    height: 40px;
+    background: #323233;
+    flex-shrink: 0;
+  }
+  .title-bar .traffic-lights {
+    display: flex;
+    gap: 8px;
+  }
+  .traffic-light {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+  .traffic-light.red { background: #ff5f57; }
+  .traffic-light.yellow { background: #febc2e; }
+  .traffic-light.green { background: #28c840; }
+  .title-bar .title {
+    font-size: 13px;
+    color: #999;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* Tab Bar */
+  .tab-bar {
+    display: flex;
+    align-items: stretch;
+    padding: 0;
+    height: 40px;
+    background: #252526;
+    border-bottom: 1px solid #1e1e1e;
+    flex-shrink: 0;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    font-size: 13px;
+    color: #969696;
+    border-right: 1px solid #1e1e1e;
+    cursor: pointer;
+    position: relative;
+  }
+  .tab.active {
+    background: #1e1e1e;
+    color: #ffffff;
+  }
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: #667eea;
+  }
+  .tab .icon { font-size: 14px; }
+  .tab .modified {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #667eea;
+  }
+
+  /* Breadcrumb */
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 16px;
+    background: #1e1e1e;
+    font-size: 12px;
+    color: #888;
+    border-bottom: 1px solid #333;
+    flex-shrink: 0;
+  }
+  .breadcrumb span { color: #ccc; }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: #252526;
+    border-bottom: 1px solid #333;
+    flex-shrink: 0;
+  }
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .lang-selector {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: rgba(0,173,216,0.1);
+    border: 1px solid rgba(0,173,216,0.25);
+    border-radius: 6px;
+    font-size: 12px;
+    color: #00add8;
+    font-weight: 600;
+  }
+  .font-size {
+    font-size: 12px;
+    color: #666;
+  }
+  .toolbar-right {
+    display: flex;
+    gap: 8px;
+  }
+  .tool-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid #444;
+    background: transparent;
+    color: #ccc;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .tool-btn:hover { border-color: #666; }
+  .tool-btn.run-btn {
+    background: rgba(74,222,128,0.1);
+    border-color: rgba(74,222,128,0.3);
+    color: #4ade80;
+  }
+  .tool-btn.run-btn:hover { background: rgba(74,222,128,0.2); }
+  .tool-btn.submit-btn {
+    background: rgba(102,126,234,0.1);
+    border-color: rgba(102,126,234,0.3);
+    color: #667eea;
+  }
+  .tool-btn.submit-btn:hover { background: rgba(102,126,234,0.2); }
+
+  /* Editor + Sidebar */
+  .editor-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Minimap */
+  .minimap {
+    width: 80px;
+    background: #1e1e1e;
+    border-left: 1px solid #333;
+    padding: 8px 4px;
+    flex-shrink: 0;
+  }
+  .minimap-line {
+    height: 3px;
+    margin-bottom: 1px;
+    border-radius: 1px;
+    opacity: 0.5;
+  }
+  .minimap-line.short { width: 30%; background: #c586c0; }
+  .minimap-line.medium { width: 60%; background: #d4d4d4; }
+  .minimap-line.long { width: 85%; background: #9cdcfe; }
+  .minimap-line.blank { width: 0; }
+  .minimap-line.comment { width: 50%; background: #6a9955; }
+  .minimap-line.string { width: 45%; background: #ce9178; }
+  .minimap-viewport {
+    position: relative;
+    top: 20px;
+    height: 120px;
+    background: rgba(102,126,234,0.08);
+    border: 1px solid rgba(102,126,234,0.15);
+    border-radius: 2px;
+  }
+
+  /* Code Area */
+  .code-area {
+    flex: 1;
+    overflow: auto;
+    padding: 8px 0;
+    background: #1e1e1e;
+  }
+  .code-line {
+    display: flex;
+    line-height: 22px;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
+    font-size: 14px;
+  }
+  .code-line:hover { background: rgba(255,255,255,0.03); }
+  .code-line.active-line { background: rgba(255,255,255,0.04); }
+  .line-number {
+    width: 60px;
+    text-align: right;
+    padding-right: 20px;
+    color: #555;
+    user-select: none;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+  .code-line.active-line .line-number { color: #999; }
+  .line-content { flex: 1; padding-right: 40px; white-space: pre; }
+  .indent { display: inline-block; width: 4ch; }
+
+  /* Syntax colors */
+  .kw { color: #c586c0; }
+  .fn { color: #dcdcaa; }
+  .str { color: #ce9178; }
+  .cmt { color: #6a9955; font-style: italic; }
+  .type { color: #4ec9b0; }
+  .num { color: #b5cea8; }
+  .op { color: #d4d4d4; }
+  .pkg { color: #9cdcfe; }
+  .var { color: #9cdcfe; }
+  .iface { color: #b8d7a3; }
+
+  /* Cursor */
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 16px;
+    background: #667eea;
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Output Panel */
+  .output-panel {
+    height: 200px;
+    border-top: 1px solid #333;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .output-tabs {
+    display: flex;
+    align-items: center;
+    background: #252526;
+    border-bottom: 1px solid #333;
+    height: 36px;
+    padding: 0 8px;
+    gap: 2px;
+  }
+  .output-tab {
+    padding: 6px 14px;
+    font-size: 12px;
+    color: #888;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .output-tab.active {
+    color: #fff;
+    border-bottom-color: #667eea;
+  }
+  .output-tab .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px; height: 16px;
+    border-radius: 3px;
+    background: rgba(74,222,128,0.2);
+    color: #4ade80;
+    font-size: 10px;
+    margin-left: 6px;
+  }
+  .output-tab .badge.error {
+    background: rgba(245,87,108,0.2);
+    color: #f5576c;
+  }
+  .output-body {
+    flex: 1;
+    background: #1a1a1a;
+    padding: 12px 16px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-y: auto;
+    color: #d4d4d4;
+  }
+  .output-body .prompt { color: #4ade80; }
+  .output-body .cmd { color: #dcdcaa; }
+  .output-body .success { color: #4ade80; }
+  .output-body .fail { color: #f5576c; }
+  .output-body .info { color: #667eea; }
+  .output-body .dim { color: #666; }
+  .output-body .highlight { color: #f093fb; }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    height: 28px;
+    background: #667eea;
+    flex-shrink: 0;
+    font-size: 12px;
+    color: white;
+  }
+  .status-left, .status-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+</style>
+</head>
+<body>
+  <!-- Title Bar -->
+  <div class="title-bar">
+    <div class="traffic-lights">
+      <div class="traffic-light red"></div>
+      <div class="traffic-light yellow"></div>
+      <div class="traffic-light green"></div>
+    </div>
+    <div class="title">solution.go - InterviewPilot Code Editor</div>
+    <div style="width:52px"></div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <div class="tab active">
+      <span class="icon">&#128196;</span>
+      solution.go
+      <span class="modified"></span>
+    </div>
+    <div class="tab">
+      <span class="icon">&#128196;</span>
+      solution_test.go
+    </div>
+    <div class="tab">
+      <span class="icon">&#128196;</span>
+      go.mod
+    </div>
+  </div>
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    interview-pilot &#9656; workspace &#9656; <span>solution.go</span>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="lang-selector">
+        <span>&#9881;</span>
+        Go 1.21
+      </div>
+      <span class="font-size">14px</span>
+      <span class="font-size">Spaces: 4</span>
+    </div>
+    <div class="toolbar-right">
+      <button class="tool-btn">&#8634; 重置</button>
+      <button class="tool-btn">&#9998; 格式化</button>
+      <button class="tool-btn run-btn">&#9654; 运行代码</button>
+      <button class="tool-btn submit-btn">&#10003; 提交答案</button>
+    </div>
+  </div>
+
+  <!-- Editor -->
+  <div class="editor-container">
+    <div class="code-area">
+      <div class="code-line"><span class="line-number">  1</span><span class="line-content"><span class="kw">package</span> <span class="pkg">main</span></span></div>
+      <div class="code-line"><span class="line-number">  2</span><span class="line-content"></span></div>
+      <div class="code-line"><span class="line-number">  3</span><span class="line-content"><span class="kw">import</span> <span class="op">(</span></span></div>
+      <div class="code-line"><span class="line-number">  4</span><span class="line-content"><span class="indent"></span><span class="str">"container/list"</span></span></div>
+      <div class="code-line"><span class="line-number">  5</span><span class="line-content"><span class="indent"></span><span class="str">"fmt"</span></span></div>
+      <div class="code-line"><span class="line-number">  6</span><span class="line-content"><span class="indent"></span><span class="str">"sync"</span></span></div>
+      <div class="code-line"><span class="line-number">  7</span><span class="line-content"><span class="op">)</span></span></div>
+      <div class="code-line"><span class="line-number">  8</span><span class="line-content"></span></div>
+      <div class="code-line"><span class="line-number">  9</span><span class="line-content"><span class="cmt">// LRUCache 是一个线程安全的 LRU 缓存实现</span></span></div>
+      <div class="code-line"><span class="line-number"> 10</span><span class="line-content"><span class="cmt">// 使用双向链表 + 哈希表实现 O(1) 的 Get 和 Put 操作</span></span></div>
+      <div class="code-line"><span class="line-number"> 11</span><span class="line-content"><span class="kw">type</span> <span class="type">LRUCache</span> <span class="kw">struct</span> <span class="op">{</span></span></div>
+      <div class="code-line"><span class="line-number"> 12</span><span class="line-content"><span class="indent"></span>capacity  <span class="type">int</span></span></div>
+      <div class="code-line"><span class="line-number"> 13</span><span class="line-content"><span class="indent"></span>mu        <span class="type">sync.RWMutex</span></span></div>
+      <div class="code-line"><span class="line-number"> 14</span><span class="line-content"><span class="indent"></span>cache     <span class="kw">map</span>[<span class="type">int</span>]<span class="op">*</span><span class="type">list.Element</span></span></div>
+      <div class="code-line"><span class="line-number"> 15</span><span class="line-content"><span class="indent"></span>dll       <span class="op">*</span><span class="type">list.List</span></span></div>
+      <div class="code-line"><span class="line-number"> 16</span><span class="line-content"><span class="op">}</span></span></div>
+      <div class="code-line"><span class="line-number"> 17</span><span class="line-content"></span></div>
+      <div class="code-line"><span class="line-number"> 18</span><span class="line-content"><span class="cmt">// entry 存储缓存中的键值对</span></span></div>
+      <div class="code-line"><span class="line-number"> 19</span><span class="line-content"><span class="kw">type</span> <span class="type">entry</span> <span class="kw">struct</span> <span class="op">{</span></span></div>
+      <div class="code-line"><span class="line-number"> 20</span><span class="line-content"><span class="indent"></span>key   <span class="type">int</span></span></div>
+      <div class="code-line"><span class="line-number"> 21</span><span class="line-content"><span class="indent"></span>value <span class="type">int</span></span></div>
+      <div class="code-line"><span class="line-number"> 22</span><span class="line-content"><span class="op">}</span></span></div>
+      <div class="code-line"><span class="line-number"> 23</span><span class="line-content"></span></div>
+      <div class="code-line"><span class="line-number"> 24</span><span class="line-content"><span class="cmt">// NewLRUCache 创建一个指定容量的 LRU 缓存</span></span></div>
+      <div class="code-line active-line"><span class="line-number"> 25</span><span class="line-content"><span class="kw">func</span> <span class="fn">NewLRUCache</span><span class="op">(</span>capacity <span class="type">int</span><span class="op">)</span> <span class="op">*</span><span class="type">LRUCache</span> <span class="op">{</span></span></div>
+      <div class="code-line"><span class="line-number"> 26</span><span class="line-content"><span class="indent"></span><span class="kw">if</span> capacity <span class="op">&lt;=</span> <span class="num">0</span> <span class="op">{</span></span></div>
+      <div class="code-line"><span class="line-number"> 27</span><span class="line-content"><span class="indent"></span><span class="indent"></span><span class="kw">return</span> <span class="kw">nil</span></span></div>
+      <div class="code-line"><span class="line-number"> 28</span><span class="line-content"><span class="indent"></span><span class="op">}</span></span></div>
+      <div class="code-line"><span class="line-number"> 29</span><span class="line-content"><span class="indent"></span><span class="kw">return</span> <span class="op">&</span><span class="type">LRUCache</span><span class="op">{</span></span></div>
+      <div class="code-line"><span class="line-number"> 30</span><span class="line-content"><span class="indent"></span><span class="indent"></span>capacity: capacity,</span></div>
+      <div class="code-line"><span class="line-number"> 31</span><span class="line-content"><span class="indent"></span><span class="indent"></span>cache:    <span class="kw">make</span><span class="op">(</span><span class="kw">map</span>[<span class="type">int</span>]<span class="op">*</span><span class="type">list.Element</span><span class="op">),</span></span></div>
+      <div class="code-line"><span class="line-number"> 32</span><span class="line-content"><span class="indent"></span><span class="indent"></span>dll:      list.<span class="fn">New</span><span class="op">(),</span></span></div>
+      <div class="code-line"><span class="line-number"> 33</span><span class="line-content"><span class="indent"></span><span class="op">}</span></span></div>
+      <div class="code-line"><span class="line-number"> 34</span><span class="line-content"><span class="op">}</span></span></div>
+      <div class="code-line"><span class="line-number"> 35</span><span class="line-content"></span></div>
+      <div class="code-line"><span class="line-number"> 36</span><span class="line-content"><span class="cmt">// Get 获取缓存中指定 key 的值</span></span></div>
+      <div class="code-line"><span class="line-number"> 37</span><span class="line-content"><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span><span class="type">LRUCache</span><span class="op">)</span> <span class="fn">Get</span><span class="op">(</span>key <span class="type">int</span><span class="op">)</span> <span class="type">int</span> <span class="op">{</span></span></div>
+      <div class="code-line"><span class="line-number"> 38</span><span class="line-content"><span class="indent"></span>c.mu.<span class="fn">Lock</span><span class="op">()</span></span></div>
+      <div class="code-line"><span class="line-number"> 39</span><span class="line-content"><span class="indent"></span><span class="kw">defer</span> c.mu.<span class="fn">Unlock</span><span class="op">()</span></span></div>
+      <div class="code-line"><span class="line-number"> 40</span><span class="line-content"></span></div>
+      <div class="code-line"><span class="line-number"> 41</span><span class="line-content"><span class="indent"></span><span class="kw">if</span> elem<span class="op">,</span> ok <span class="op">:=</span> c.cache<span class="op">[</span>key<span class="op">];</span> ok <span class="op">{</span></span></div>
+      <div class="code-line"><span class="line-number"> 42</span><span class="line-content"><span class="indent"></span><span class="indent"></span>c.dll.<span class="fn">MoveToFront</span><span class="op">(</span>elem<span class="op">)</span></span></div>
+      <div class="code-line"><span class="line-number"> 43</span><span class="line-content"><span class="indent"></span><span class="indent"></span><span class="kw">return</span> elem.Value.<span class="op">(</span><span class="op">*</span><span class="type">entry</span><span class="op">).</span>value</span></div>
+      <div class="code-line"><span class="line-number"> 44</span><span class="line-content"><span class="indent"></span><span class="op">}</span></span></div>
+      <div class="code-line"><span class="line-number"> 45</span><span class="line-content"><span class="indent"></span><span class="kw">return</span> <span class="num">-1</span></span></div>
+      <div class="code-line"><span class="line-number"> 46</span><span class="line-content"><span class="op">}</span></span></div>
+      <div class="code-line"><span class="line-number"> 47</span><span class="line-content"></span></div>
+      <div class="code-line"><span class="line-number"> 48</span><span class="line-content"><span class="cmt">// Put 向缓存中添加或更新键值对</span></span></div>
+      <div class="code-line"><span class="line-number"> 49</span><span class="line-content"><span class="kw">func</span> <span class="op">(</span>c <span class="op">*</span><span class="type">LRUCache</span><span class="op">)</span> <span class="fn">Put</span><span class="op">(</span>key<span class="op">,</span> value <span class="type">int</span><span class="op">)</span> <span class="op">{</span></span></div>
+      <div class="code-line"><span class="line-number"> 50</span><span class="line-content"><span class="indent"></span>c.mu.<span class="fn">Lock</span><span class="op">()</span></span></div>
+      <div class="code-line"><span class="line-number"> 51</span><span class="line-content"><span class="indent"></span><span class="kw">defer</span> c.mu.<span class="fn">Unlock</span><span class="op">()</span></span></div>
+      <div class="code-line"><span class="line-number"> 52</span><span class="line-content"></span></div>
+      <div class="code-line"><span class="line-number"> 53</span><span class="line-content"><span class="indent"></span><span class="kw">if</span> elem<span class="op">,</span> ok <span class="op">:=</span> c.cache<span class="op">[</span>key<span class="op">];</span> ok <span class="op">{</span></span></div>
+      <div class="code-line"><span class="line-number"> 54</span><span class="line-content"><span class="indent"></span><span class="indent"></span>c.dll.<span class="fn">MoveToFront</span><span class="op">(</span>elem<span class="op">)</span></span></div>
+      <div class="code-line"><span class="line-number"> 55</span><span class="line-content"><span class="indent"></span><span class="indent"></span>elem.Value.<span class="op">(</span><span class="op">*</span><span class="type">entry</span><span class="op">).</span>value <span class="op">=</span> value</span></div>
+      <div class="code-line"><span class="line-number"> 56</span><span class="line-content"><span class="indent"></span><span class="indent"></span><span class="kw">return</span></span></div>
+      <div class="code-line"><span class="line-number"> 57</span><span class="line-content"><span class="indent"></span><span class="op">}</span></span></div>
+      <div class="code-line"><span class="line-number"> 58</span><span class="line-content"></span></div>
+      <div class="code-line"><span class="line-number"> 59</span><span class="line-content"><span class="indent"></span><span class="kw">if</span> c.dll.<span class="fn">Len</span><span class="op">()</span> <span class="op">>=</span> c.capacity <span class="op">{</span></span></div>
+      <div class="code-line"><span class="line-number"> 60</span><span class="line-content"><span class="indent"></span><span class="indent"></span>oldest <span class="op">:=</span> c.dll.<span class="fn">Back</span><span class="op">()</span></span></div>
+      <div class="code-line"><span class="line-number"> 61</span><span class="line-content"><span class="indent"></span><span class="indent"></span><span class="kw">delete</span><span class="op">(</span>c.cache<span class="op">,</span> oldest.Value.<span class="op">(</span><span class="op">*</span><span class="type">entry</span><span class="op">).</span>key<span class="op">)</span></span></div>
+      <div class="code-line"><span class="line-number"> 62</span><span class="line-content"><span class="indent"></span><span class="indent"></span>c.dll.<span class="fn">Remove</span><span class="op">(</span>oldest<span class="op">)</span></span></div>
+      <div class="code-line"><span class="line-number"> 63</span><span class="line-content"><span class="indent"></span><span class="op">}</span></span></div>
+      <div class="code-line"><span class="line-number"> 64</span><span class="line-content"></span></div>
+      <div class="code-line"><span class="line-number"> 65</span><span class="line-content"><span class="indent"></span>e <span class="op">:=</span> <span class="op">&</span><span class="type">entry</span><span class="op">{</span>key: key<span class="op">,</span> value: value<span class="op">}</span></span></div>
+      <div class="code-line"><span class="line-number"> 66</span><span class="line-content"><span class="indent"></span>elem <span class="op">:=</span> c.dll.<span class="fn">PushFront</span><span class="op">(</span>e<span class="op">)</span></span></div>
+      <div class="code-line"><span class="line-number"> 67</span><span class="line-content"><span class="indent"></span>c.cache<span class="op">[</span>key<span class="op">]</span> <span class="op">=</span> elem</span></div>
+      <div class="code-line"><span class="line-number"> 68</span><span class="line-content"><span class="op">}</span><span class="cursor"></span></span></div>
+    </div>
+
+    <!-- Minimap -->
+    <div class="minimap">
+      <div class="minimap-line short"></div>
+      <div class="minimap-line blank"></div>
+      <div class="minimap-line short"></div>
+      <div class="minimap-line string"></div>
+      <div class="minimap-line string"></div>
+      <div class="minimap-line string"></div>
+      <div class="minimap-line short"></div>
+      <div class="minimap-line blank"></div>
+      <div class="minimap-line comment"></div>
+      <div class="minimap-line comment"></div>
+      <div class="minimap-line short"></div>
+      <div class="minimap-line medium"></div>
+      <div class="minimap-line long"></div>
+      <div class="minimap-line long"></div>
+      <div class="minimap-line short"></div>
+      <div class="minimap-line blank"></div>
+      <div class="minimap-line comment"></div>
+      <div class="minimap-line short"></div>
+      <div class="minimap-line medium"></div>
+      <div class="minimap-line medium"></div>
+      <div class="minimap-line blank"></div>
+      <div class="minimap-line comment"></div>
+      <div class="minimap-line long"></div>
+      <div class="minimap-line medium"></div>
+      <div class="minimap-line blank"></div>
+      <div class="minimap-line long"></div>
+      <div class="minimap-line medium"></div>
+      <div class="minimap-line short"></div>
+      <div class="minimap-line blank"></div>
+      <div class="minimap-line comment"></div>
+      <div class="minimap-line long"></div>
+      <div class="minimap-line medium"></div>
+      <div class="minimap-line blank"></div>
+      <div class="minimap-line long"></div>
+      <div class="minimap-line long"></div>
+      <div class="minimap-line short"></div>
+      <div class="minimap-line blank"></div>
+      <div class="minimap-line long"></div>
+      <div class="minimap-line medium"></div>
+      <div class="minimap-line short"></div>
+      <div class="minimap-line blank"></div>
+      <div class="minimap-line long"></div>
+      <div class="minimap-line long"></div>
+      <div class="minimap-line short"></div>
+      <div class="minimap-line blank"></div>
+      <div class="minimap-line long"></div>
+      <div class="minimap-line medium"></div>
+      <div class="minimap-line medium"></div>
+      <div class="minimap-line short"></div>
+      <div class="minimap-viewport"></div>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div class="output-panel">
+    <div class="output-tabs">
+      <div class="output-tab active">
+        终端
+        <span class="badge">5</span>
+      </div>
+      <div class="output-tab">
+        测试结果
+        <span class="badge">5/5</span>
+      </div>
+      <div class="output-tab">问题</div>
+    </div>
+    <div class="output-body">
+      <div><span class="prompt">$</span> <span class="cmd">go test -v ./...</span></div>
+      <div style="margin-top:8px"><span class="success">=== RUN   TestNewLRUCache</span></div>
+      <div><span class="success">    --- PASS: TestNewLRUCache (0.00s)</span></div>
+      <div><span class="success">=== RUN   TestLRUCache_Get</span></div>
+      <div><span class="success">    --- PASS: TestLRUCache_Get (0.00s)</span></div>
+      <div><span class="success">=== RUN   TestLRUCache_Put</span></div>
+      <div><span class="success">    --- PASS: TestLRUCache_Put (0.00s)</span></div>
+      <div><span class="success">=== RUN   TestLRUCache_Eviction</span></div>
+      <div><span class="success">    --- PASS: TestLRUCache_Eviction (0.00s)</span></div>
+      <div><span class="success">=== RUN   TestLRUCache_Concurrent</span></div>
+      <div><span class="success">    --- PASS: TestLRUCache_Concurrent (0.02s)</span></div>
+      <div style="margin-top:8px"><span class="success">PASS</span></div>
+      <div><span class="dim">ok      interview-pilot/workspace    0.025s</span></div>
+      <div style="margin-top:8px"><span class="info">所有 5 个测试用例通过 | 执行时间: 25ms | 覆盖率: 92.3%</span></div>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-left">
+      <span class="status-item">&#9432;</span>
+      <span class="status-item">Ln 68, Col 1</span>
+      <span class="status-item">Spaces: 4</span>
+      <span class="status-item">UTF-8</span>
+    </div>
+    <div class="status-right">
+      <span class="status-item">Go</span>
+      <span class="status-item">0 errors, 0 warnings</span>
+      <span class="status-item">Prettier</span>
+    </div>
+  </div>
+</body>
+</html>

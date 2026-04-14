@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>InterviewPilot - AI 面试官</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f0f2f5;
+    width: 1440px;
+    overflow: hidden;
+  }
+  /* Navbar */
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e8eaed;
+    position: relative;
+    z-index: 10;
+  }
+  .navbar .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1a2e;
+  }
+  .navbar .logo .icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 18px; font-weight: 800;
+  }
+  .navbar .nav-links {
+    display: flex; gap: 32px; list-style: none;
+  }
+  .navbar .nav-links a {
+    text-decoration: none; color: #555; font-size: 15px; font-weight: 500;
+    transition: color 0.2s;
+  }
+  .navbar .nav-links a:hover { color: #667eea; }
+  .navbar .nav-links a.active { color: #667eea; }
+  .navbar .auth-buttons { display: flex; gap: 12px; }
+  .btn-login {
+    padding: 8px 20px; border: 1px solid #667eea; border-radius: 8px;
+    background: transparent; color: #667eea; font-size: 14px; font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-register {
+    padding: 8px 20px; border: none; border-radius: 8px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Hero Section */
+  .hero {
+    position: relative;
+    height: 520px;
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(102,126,234,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, rgba(118,75,162,0.15) 0%, transparent 50%);
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+  .hero-content { position: relative; z-index: 2; }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    color: rgba(255,255,255,0.8);
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    background: #4ade80;
+    border-radius: 50%;
+  }
+  .hero h1 {
+    font-size: 52px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero .subtitle {
+    font-size: 20px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 36px;
+    font-weight: 400;
+  }
+  .hero .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 40px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 32px rgba(102,126,234,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .hero .cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(102,126,234,0.5);
+  }
+  .hero .cta-btn .arrow { font-size: 20px; }
+
+  /* Stats */
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+    margin-top: 48px;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-stats .stat {
+    text-align: center;
+  }
+  .hero-stats .stat .num {
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+  }
+  .hero-stats .stat .label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 4px;
+  }
+
+  /* Config Section */
+  .config-section {
+    max-width: 1200px;
+    margin: -40px auto 0;
+    padding: 0 48px;
+    position: relative;
+    z-index: 5;
+  }
+  .config-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px 48px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+  }
+  .config-card h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+  }
+  .config-card .desc {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 32px;
+  }
+  .config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 32px;
+  }
+  .config-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 12px;
+  }
+  .option-cards {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .option-card {
+    padding: 10px 18px;
+    border: 2px solid #e8eaed;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+  }
+  .option-card:hover { border-color: #667eea; color: #667eea; }
+  .option-card.active {
+    border-color: #667eea;
+    background: linear-gradient(135deg, rgba(102,126,234,0.08), rgba(118,75,162,0.08));
+    color: #667eea;
+    font-weight: 600;
+  }
+  .option-card .emoji { margin-right: 6px; }
+
+  /* Features */
+  .features {
+    max-width: 1200px;
+    margin: 60px auto 0;
+    padding: 0 48px 80px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  .feature-card {
+    padding: 28px;
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #f0f0f0;
+    transition: all 0.3s;
+  }
+  .feature-card:hover {
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    transform: translateY(-4px);
+  }
+  .feature-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+  .feature-card:nth-child(1) .feature-icon { background: linear-gradient(135deg, #667eea22, #764ba222); }
+  .feature-card:nth-child(2) .feature-icon { background: linear-gradient(135deg, #f093fb22, #f5576c22); }
+  .feature-card:nth-child(3) .feature-icon { background: linear-gradient(135deg, #4facfe22, #00f2fe22); }
+  .feature-card:nth-child(4) .feature-icon { background: linear-gradient(135deg, #43e97b22, #38f9d722); }
+  .feature-card h3 { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 8px; }
+  .feature-card p { font-size: 13px; color: #888; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">
+      <div class="icon">IP</div>
+      InterviewPilot
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="active">首页</a></li>
+      <li><a href="#">面试室</a></li>
+      <li><a href="#">面试报告</a></li>
+      <li><a href="#">使用文档</a></li>
+    </ul>
+    <div class="auth-buttons">
+      <button class="btn-login">登录</button>
+      <button class="btn-register">免费注册</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        基于 GPT-4o 驱动 · 实时语音交互
+      </div>
+      <h1>AI <span>面试官</span></h1>
+      <p class="subtitle">让每一次面试准备都有「真人」陪练</p>
+      <button class="cta-btn">
+        开始模拟面试
+        <span class="arrow">&#8594;</span>
+      </button>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="num">10,000+</div>
+          <div class="label">模拟面试次数</div>
+        </div>
+        <div class="stat">
+          <div class="num">95%</div>
+          <div class="label">用户满意度</div>
+        </div>
+        <div class="stat">
+          <div class="num">50+</div>
+          <div class="label">面试题目类型</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Config -->
+  <section class="config-section">
+    <div class="config-card">
+      <h2>配置你的面试</h2>
+      <p class="desc">选择目标岗位、难度和面试官风格，开始你的模拟面试之旅</p>
+      <div class="config-grid">
+        <div class="config-group">
+          <label>目标岗位</label>
+          <div class="option-cards">
+            <div class="option-card active"><span class="emoji">&#128187;</span>Go 后端</div>
+            <div class="option-card"><span class="emoji">&#128187;</span>PHP 后端</div>
+            <div class="option-card"><span class="emoji">&#127912;</span>前端开发</div>
+            <div class="option-card"><span class="emoji">&#9889;</span>全栈</div>
+          </div>
+        </div>
+        <div class="config-group">
+          <label>面试难度</label>
+          <div class="option-cards">
+            <div class="option-card">入门</div>
+            <div class="option-card active">中级</div>
+            <div class="option-card">高级</div>
+            <div class="option-card">资深</div>
+          </div>
+        </div>
+        <div class="config-group">
+          <label>面试官风格</label>
+          <div class="option-cards">
+            <div class="option-card active">温和引导</div>
+            <div class="option-card">严格追问</div>
+            <div class="option-card">压力面试</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="feature-card">
+      <div class="feature-icon">&#129302;</div>
+      <h3>AI 实时对话</h3>
+      <p>基于 GPT-4o 大模型，模拟真实面试官对话，支持多轮追问和深度技术讨论</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#128221;</div>
+      <h3>在线代码编辑</h3>
+      <p>内置 Monaco 代码编辑器，支持 Go/PHP/JavaScript 等多语言实时代码编写和运行</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#128202;</div>
+      <h3>智能评估报告</h3>
+      <p>面试结束后自动生成多维度评估报告，包含雷达图、评分和改进建议</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#128640;</div>
+      <h3>多种面试模式</h3>
+      <p>支持技术面试、系统设计、行为面试等多种模式，覆盖不同面试场景</p>
+    </div>
+  </section>
+</body>
+</html>

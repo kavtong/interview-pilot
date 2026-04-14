@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>InterviewPilot - API 测试结果</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
+    background: #0d1117;
+    width: 1440px;
+    height: 900px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Title Bar */
+  .title-bar {
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    height: 44px;
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    flex-shrink: 0;
+  }
+  .title-bar .logo {
+    color: #58a6ff;
+    font-size: 14px;
+    font-weight: 700;
+    margin-right: 24px;
+  }
+  .title-bar .tabs {
+    display: flex;
+    gap: 0;
+  }
+  .title-bar .tab {
+    padding: 10px 20px;
+    font-size: 13px;
+    color: #8b949e;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .title-bar .tab.active {
+    color: #f0f6fc;
+    border-bottom-color: #58a6ff;
+  }
+  .title-bar .right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+    color: #8b949e;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    background: #3fb950;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 4px;
+  }
+
+  /* Content */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px;
+  }
+
+  /* Test Header */
+  .test-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #21262d;
+  }
+  .test-header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #f0f6fc;
+  }
+  .test-header .summary {
+    display: flex;
+    gap: 24px;
+  }
+  .test-header .summary .item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .test-header .summary .item .num {
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .test-header .summary .item.green .num { color: #3fb950; }
+  .test-header .summary .item.red .num { color: #f85149; }
+  .test-header .summary .item.blue .num { color: #58a6ff; }
+
+  /* Test Block */
+  .test-block {
+    margin-bottom: 20px;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #161b22;
+  }
+  .test-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #1c2128;
+    border-bottom: 1px solid #30363d;
+  }
+  .test-block-header .left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .test-block-header .method {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .method.get { background: rgba(63,185,80,0.15); color: #3fb950; }
+  .method.post { background: rgba(88,166,255,0.15); color: #58a6ff; }
+  .test-block-header .url {
+    font-size: 13px;
+    color: #c9d1d9;
+  }
+  .test-block-header .status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .status.pass { color: #3fb950; }
+  .status.pass::before {
+    content: 'PASS';
+  }
+  .status .time {
+    color: #8b949e;
+    font-weight: 400;
+    margin-left: 8px;
+  }
+
+  .test-block-body {
+    padding: 16px;
+  }
+  .request-line {
+    font-size: 13px;
+    color: #8b949e;
+    margin-bottom: 8px;
+  }
+  .request-line .cmd { color: #3fb950; }
+  .request-line .url-text { color: #58a6ff; }
+
+  .response-block {
+    margin-top: 8px;
+  }
+  .response-label {
+    font-size: 12px;
+    color: #8b949e;
+    margin-bottom: 4px;
+  }
+  .json-block {
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+  .json-key { color: #79c0ff; }
+  .json-string { color: #a5d6ff; }
+  .json-number { color: #79c0ff; }
+  .json-bool { color: #ff7b72; }
+  .json-null { color: #ff7b72; }
+  .json-bracket { color: #8b949e; }
+  .json-status { color: #3fb950; font-weight: 700; }
+
+  /* Separator */
+  .separator {
+    color: #30363d;
+    text-align: center;
+    margin: 16px 0;
+    font-size: 12px;
+  }
+
+  /* Summary Bar */
+  .summary-bar {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding: 16px 20px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    margin-top: 24px;
+  }
+  .summary-bar .item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #8b949e;
+  }
+  .summary-bar .item .val {
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .summary-bar .item .val.green { color: #3fb950; }
+  .summary-bar .item .val.blue { color: #58a6ff; }
+  .summary-bar .item .val.yellow { color: #d29922; }
+
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: #21262d;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3fb950, #58a6ff);
+    border-radius: 3px;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+  <div class="title-bar">
+    <div class="logo">InterviewPilot API Tests</div>
+    <div class="tabs">
+      <div class="tab active">终端</div>
+      <div class="tab">测试结果</div>
+      <div class="tab">覆盖率</div>
+    </div>
+    <div class="right">
+      <span><span class="status-dot"></span>All Systems Operational</span>
+      <span>Go 1.21</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="test-header">
+      <h1>API Integration Test Results</h1>
+      <div class="summary">
+        <div class="item green">
+          <span class="num">5</span> Passed
+        </div>
+        <div class="item red">
+          <span class="num">0</span> Failed
+        </div>
+        <div class="item blue">
+          <span class="num">1.2s</span> Total
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 1: Health Check -->
+    <div class="test-block">
+      <div class="test-block-header">
+        <div class="left">
+          <span class="method get">GET</span>
+          <span class="url">/api/health</span>
+        </div>
+        <div class="status pass"><span class="time">45ms</span></div>
+      </div>
+      <div class="test-block-body">
+        <div class="request-line">
+          <span class="cmd">$ curl -s</span> <span class="url-text">http://localhost:8080/api/health</span>
+        </div>
+        <div class="response-block">
+          <div class="response-label">Response (200 OK)</div>
+          <div class="json-block">
+<span class="json-bracket">{</span>
+  <span class="json-key">"status"</span>: <span class="json-string">"healthy"</span>,
+  <span class="json-key">"version"</span>: <span class="json-string">"1.0.0"</span>,
+  <span class="json-key">"uptime"</span>: <span class="json-string">"72h 15m 30s"</span>,
+  <span class="json-key">"services"</span>: <span class="json-bracket">{</span>
+    <span class="json-key">"database"</span>: <span class="json-string">"connected"</span>,
+    <span class="json-key">"redis"</span>: <span class="json-string">"connected"</span>,
+    <span class="json-key">"openai"</span>: <span class="json-string">"connected"</span>
+  <span class="json-bracket">}</span>,
+  <span class="json-key">"goroutines"</span>: <span class="json-number">42</span>
+<span class="json-bracket">}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 2: Register -->
+    <div class="test-block">
+      <div class="test-block-header">
+        <div class="left">
+          <span class="method post">POST</span>
+          <span class="url">/api/auth/register</span>
+        </div>
+        <div class="status pass"><span class="time">128ms</span></div>
+      </div>
+      <div class="test-block-body">
+        <div class="request-line">
+          <span class="cmd">$ curl -s -X POST</span> <span class="url-text">http://localhost:8080/api/auth/register</span> <span>-d '{"email":"...","username":"...","password":"..."}'</span>
+        </div>
+        <div class="response-block">
+          <div class="response-label">Response (201 Created)</div>
+          <div class="json-block">
+<span class="json-bracket">{</span>
+  <span class="json-key">"code"</span>: <span class="json-number">201</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"注册成功"</span>,
+  <span class="json-key">"data"</span>: <span class="json-bracket">{</span>
+    <span class="json-key">"user_id"</span>: <span class="json-number">10086</span>,
+    <span class="json-key">"username"</span>: <span class="json-string">"test_user"</span>,
+    <span class="json-key">"email"</span>: <span class="json-string">"test@example.com"</span>,
+    <span class="json-key">"created_at"</span>: <span class="json-string">"2024-01-15T14:30:00Z"</span>
+  <span class="json-bracket">}</span>
+<span class="json-bracket">}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 3: Login -->
+    <div class="test-block">
+      <div class="test-block-header">
+        <div class="left">
+          <span class="method post">POST</span>
+          <span class="url">/api/auth/login</span>
+        </div>
+        <div class="status pass"><span class="time">95ms</span></div>
+      </div>
+      <div class="test-block-body">
+        <div class="request-line">
+          <span class="cmd">$ curl -s -X POST</span> <span class="url-text">http://localhost:8080/api/auth/login</span> <span>-d '{"email":"...","password":"..."}'</span>
+        </div>
+        <div class="response-block">
+          <div class="response-label">Response (200 OK)</div>
+          <div class="json-block">
+<span class="json-bracket">{</span>
+  <span class="json-key">"code"</span>: <span class="json-number">200</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"登录成功"</span>,
+  <span class="json-key">"data"</span>: <span class="json-bracket">{</span>
+    <span class="json-key">"token"</span>: <span class="json-string">"eyJhbGciOiJIUzI1NiIs..."</span>,
+    <span class="json-key">"refresh_token"</span>: <span class="json-string">"eyJhbGciOiJIUzI1NiIs..."</span>,
+    <span class="json-key">"expires_in"</span>: <span class="json-number">86400</span>,
+    <span class="json-key">"user"</span>: <span class="json-bracket">{</span>
+      <span class="json-key">"id"</span>: <span class="json-number">10086</span>,
+      <span class="json-key">"username"</span>: <span class="json-string">"test_user"</span>
+    <span class="json-bracket">}</span>
+  <span class="json-bracket">}</span>
+<span class="json-bracket">}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 4: Create Interview -->
+    <div class="test-block">
+      <div class="test-block-header">
+        <div class="left">
+          <span class="method post">POST</span>
+          <span class="url">/api/interviews</span>
+        </div>
+        <div class="status pass"><span class="time">342ms</span></div>
+      </div>
+      <div class="test-block-body">
+        <div class="request-line">
+          <span class="cmd">$ curl -s -X POST</span> <span class="url-text">http://localhost:8080/api/interviews</span> <span>-H "Authorization: Bearer ..."</span>
+        </div>
+        <div class="response-block">
+          <div class="response-label">Response (201 Created)</div>
+          <div class="json-block">
+<span class="json-bracket">{</span>
+  <span class="json-key">"code"</span>: <span class="json-number">201</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"面试创建成功"</span>,
+  <span class="json-key">"data"</span>: <span class="json-bracket">{</span>
+    <span class="json-key">"interview_id"</span>: <span class="json-string">"int_abc123def456"</span>,
+    <span class="json-key">"position"</span>: <span class="json-string">"Go 后端开发"</span>,
+    <span class="json-key">"difficulty"</span>: <span class="json-string">"medium"</span>,
+    <span class="json-key">"style"</span>: <span class="json-string">"friendly"</span>,
+    <span class="json-key">"status"</span>: <span class="json-string">"ready"</span>,
+    <span class="json-key">"websocket_url"</span>: <span class="json-string">"ws://localhost:8080/ws/int_abc123def456"</span>
+  <span class="json-bracket">}</span>
+<span class="json-bracket">}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 5: Code Execution -->
+    <div class="test-block">
+      <div class="test-block-header">
+        <div class="left">
+          <span class="method post">POST</span>
+          <span class="url">/api/code/execute</span>
+        </div>
+        <div class="status pass"><span class="time">523ms</span></div>
+      </div>
+      <div class="test-block-body">
+        <div class="request-line">
+          <span class="cmd">$ curl -s -X POST</span> <span class="url-text">http://localhost:8080/api/code/execute</span> <span>-d '{"language":"go","code":"..."}'</span>
+        </div>
+        <div class="response-block">
+          <div class="response-label">Response (200 OK)</div>
+          <div class="json-block">
+<span class="json-bracket">{</span>
+  <span class="json-key">"code"</span>: <span class="json-number">200</span>,
+  <span class="json-key">"data"</span>: <span class="json-bracket">{</span>
+    <span class="json-key">"execution_id"</span>: <span class="json-string">"exec_xyz789"</span>,
+    <span class="json-key">"status"</span>: <span class="json-string">"success"</span>,
+    <span class="json-key">"stdout"</span>: <span class="json-string">"PASS\nok  solution  0.025s\n"</span>,
+    <span class="json-key">"stderr"</span>: <span class="json-string">""</span>,
+    <span class="json-key">"exit_code"</span>: <span class="json-number">0</span>,
+    <span class="json-key">"duration_ms"</span>: <span class="json-number">25</span>,
+    <span class="json-key">"tests_passed"</span>: <span class="json-number">5</span>,
+    <span class="json-key">"tests_total"</span>: <span class="json-number">5</span>
+  <span class="json-bracket">}</span>
+<span class="json-bracket">}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-bar">
+      <div class="item">
+        <span class="val green">5/5</span> Tests Passed
+      </div>
+      <div class="item">
+        <span class="val blue">1.2s</span> Total Time
+      </div>
+      <div class="item">
+        <span class="val yellow">100%</span> Success Rate
+      </div>
+      <div class="progress-bar">
+        <div class="fill"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

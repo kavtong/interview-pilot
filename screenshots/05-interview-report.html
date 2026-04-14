@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>InterviewPilot - 面试报告</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f0f2f5;
+    width: 1440px;
+    height: 900px;
+    overflow: hidden;
+  }
+
+  /* Navbar */
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: white;
+    border-bottom: 1px solid #e8eaed;
+  }
+  .navbar .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1a2e;
+  }
+  .navbar .logo .icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 18px; font-weight: 800;
+  }
+  .navbar .nav-links { display: flex; gap: 32px; list-style: none; }
+  .navbar .nav-links a { text-decoration: none; color: #555; font-size: 15px; font-weight: 500; }
+  .navbar .nav-links a.active { color: #667eea; }
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #555;
+  }
+  .user-avatar {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 16px;
+  }
+
+  .page-content {
+    padding: 32px 48px;
+    overflow-y: auto;
+    height: calc(900px - 64px);
+  }
+
+  /* Header */
+  .report-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .report-header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #1a1a2e;
+  }
+  .report-header .meta {
+    font-size: 14px;
+    color: #888;
+    margin-top: 4px;
+  }
+  .report-actions {
+    display: flex;
+    gap: 12px;
+  }
+  .btn-action {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid #e8eaed;
+    background: white;
+    color: #555;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-action.primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    color: white;
+  }
+
+  /* Top Cards */
+  .top-section {
+    display: grid;
+    grid-template-columns: 300px 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  /* Score Card */
+  .score-card {
+    background: white;
+    border-radius: 20px;
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+  }
+  .score-circle {
+    width: 160px; height: 160px;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .score-circle svg {
+    width: 160px; height: 160px;
+    transform: rotate(-90deg);
+  }
+  .score-circle .bg {
+    fill: none;
+    stroke: #f0f0f0;
+    stroke-width: 12;
+  }
+  .score-circle .progress {
+    fill: none;
+    stroke: url(#scoreGradient);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 408;
+    stroke-dashoffset: 65;
+    transition: stroke-dashoffset 1s ease;
+  }
+  .score-value {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .score-value .number {
+    font-size: 48px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .score-value .label {
+    font-size: 13px;
+    color: #888;
+    margin-top: 4px;
+  }
+  .score-card .grade {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .grade.good {
+    background: rgba(74,222,128,0.1);
+    color: #22c55e;
+  }
+  .score-card .summary {
+    font-size: 14px;
+    color: #888;
+    line-height: 1.6;
+  }
+
+  /* Radar Chart Card */
+  .radar-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+  }
+  .radar-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 16px;
+  }
+  .radar-chart {
+    width: 100%;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .radar-svg {
+    width: 280px;
+    height: 280px;
+  }
+
+  /* Score Bars Card */
+  .scores-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+  }
+  .scores-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 20px;
+  }
+  .score-item {
+    margin-bottom: 18px;
+  }
+  .score-item:last-child { margin-bottom: 0; }
+  .score-item-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .score-item-header .name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+  }
+  .score-item-header .value {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .score-bar-bg {
+    height: 8px;
+    border-radius: 4px;
+    background: #f0f0f0;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+  .score-bar-fill.excellent { background: linear-gradient(90deg, #43e97b, #38f9d7); }
+  .score-bar-fill.good { background: linear-gradient(90deg, #667eea, #764ba2); }
+  .score-bar-fill.average { background: linear-gradient(90deg, #f093fb, #f5576c); }
+  .score-bar-fill.poor { background: linear-gradient(90deg, #f5576c, #ff6b6b); }
+
+  /* Bottom Section */
+  .bottom-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  /* Strengths */
+  .strengths-card, .improvements-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+  }
+  .strengths-card h3, .improvements-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .strength-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .strength-item:last-child { margin-bottom: 0; }
+  .strength-item.green { background: rgba(74,222,128,0.06); }
+  .strength-item.blue { background: rgba(102,126,234,0.06); }
+  .strength-item .icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .strength-item.green .icon { background: rgba(74,222,128,0.15); }
+  .strength-item.blue .icon { background: rgba(102,126,234,0.15); }
+  .strength-item .text h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 4px;
+  }
+  .strength-item .text p {
+    font-size: 13px;
+    color: #888;
+    line-height: 1.5;
+  }
+
+  /* Timeline */
+  .timeline-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  .timeline-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 16px;
+  }
+  .timeline {
+    display: flex;
+    gap: 0;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0; right: 0;
+    height: 2px;
+    background: #e8eaed;
+  }
+  .timeline-item {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    padding: 0 12px;
+  }
+  .timeline-dot {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid #667eea;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+    position: relative;
+    z-index: 1;
+    font-size: 16px;
+  }
+  .timeline-item.completed .timeline-dot {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-color: transparent;
+    color: white;
+  }
+  .timeline-item .tl-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 4px;
+  }
+  .timeline-item .tl-time {
+    font-size: 12px;
+    color: #aaa;
+  }
+  .timeline-item .tl-score {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .tl-score.high { background: rgba(74,222,128,0.1); color: #22c55e; }
+  .tl-score.mid { background: rgba(102,126,234,0.1); color: #667eea; }
+</style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <div class="icon">IP</div>
+      InterviewPilot
+    </div>
+    <ul class="nav-links">
+      <li><a href="#">首页</a></li>
+      <li><a href="#">面试室</a></li>
+      <li><a href="#" class="active">面试报告</a></li>
+    </ul>
+    <div class="user-info">
+      <div class="user-avatar">&#128100;</div>
+      gopher_dev
+    </div>
+  </nav>
+
+  <div class="page-content">
+    <div class="report-header">
+      <div>
+        <h1>面试评估报告</h1>
+        <div class="meta">Go 后端开发 · 中级难度 · 温和引导模式 · 2024-01-15 14:30</div>
+      </div>
+      <div class="report-actions">
+        <button class="btn-action">&#128196; 导出 PDF</button>
+        <button class="btn-action">&#128279; 分享链接</button>
+        <button class="btn-action primary">&#128260; 再次面试</button>
+      </div>
+    </div>
+
+    <div class="top-section">
+      <!-- Score -->
+      <div class="score-card">
+        <svg>
+          <defs>
+            <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#667eea"/>
+              <stop offset="100%" style="stop-color:#764ba2"/>
+            </linearGradient>
+          </defs>
+          <circle class="bg" cx="80" cy="80" r="65"/>
+          <circle class="progress" cx="80" cy="80" r="65"/>
+        </svg>
+        <div class="score-value">
+          <div class="number">84</div>
+          <div class="label">综合评分</div>
+        </div>
+        <div class="grade good">良好</div>
+        <div class="summary">整体表现优秀，<br>技术基础扎实</div>
+      </div>
+
+      <!-- Radar -->
+      <div class="radar-card">
+        <h3>能力雷达图</h3>
+        <div class="radar-chart">
+          <svg class="radar-svg" viewBox="0 0 300 300">
+            <!-- Grid -->
+            <polygon points="150,30 250,90 250,210 150,270 50,210 50,90" fill="none" stroke="#f0f0f0" stroke-width="1"/>
+            <polygon points="150,60 220,105 220,195 150,240 80,195 80,105" fill="none" stroke="#f0f0f0" stroke-width="1"/>
+            <polygon points="150,90 190,120 190,180 150,210 110,180 110,120" fill="none" stroke="#f0f0f0" stroke-width="1"/>
+            <polygon points="150,120 160,135 160,165 150,180 140,165 140,135" fill="none" stroke="#f0f0f0" stroke-width="1"/>
+            <!-- Axes -->
+            <line x1="150" y1="30" x2="150" y2="270" stroke="#f0f0f0" stroke-width="1"/>
+            <line x1="50" y1="90" x2="250" y2="210" stroke="#f0f0f0" stroke-width="1"/>
+            <line x1="250" y1="90" x2="50" y2="210" stroke="#f0f0f0" stroke-width="1"/>
+            <!-- Data -->
+            <polygon points="150,45 235,100 225,200 150,255 75,185 70,100"
+              fill="rgba(102,126,234,0.15)" stroke="#667eea" stroke-width="2"/>
+            <!-- Data points -->
+            <circle cx="150" cy="45" r="4" fill="#667eea"/>
+            <circle cx="235" cy="100" r="4" fill="#667eea"/>
+            <circle cx="225" cy="200" r="4" fill="#667eea"/>
+            <circle cx="150" cy="255" r="4" fill="#667eea"/>
+            <circle cx="75" cy="185" r="4" fill="#667eea"/>
+            <circle cx="70" cy="100" r="4" fill="#667eea"/>
+            <!-- Labels -->
+            <text x="150" y="18" text-anchor="middle" fill="#333" font-size="13" font-weight="600">基础知识</text>
+            <text x="268" y="85" text-anchor="start" fill="#333" font-size="13" font-weight="600">编码能力</text>
+            <text x="268" y="220" text-anchor="start" fill="#333" font-size="13" font-weight="600">系统设计</text>
+            <text x="150" y="292" text-anchor="middle" fill="#333" font-size="13" font-weight="600">问题解决</text>
+            <text x="32" y="220" text-anchor="end" fill="#333" font-size="13" font-weight="600">沟通表达</text>
+            <text x="32" y="85" text-anchor="end" fill="#333" font-size="13" font-weight="600">项目经验</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Score Bars -->
+      <div class="scores-card">
+        <h3>分项评分</h3>
+        <div class="score-item">
+          <div class="score-item-header">
+            <span class="name">Go 语言基础</span>
+            <span class="value" style="color:#22c55e">92</span>
+          </div>
+          <div class="score-bar-bg"><div class="score-bar-fill excellent" style="width:92%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-item-header">
+            <span class="name">数据结构与算法</span>
+            <span class="value" style="color:#667eea">85</span>
+          </div>
+          <div class="score-bar-bg"><div class="score-bar-fill good" style="width:85%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-item-header">
+            <span class="name">系统设计</span>
+            <span class="value" style="color:#667eea">78</span>
+          </div>
+          <div class="score-bar-bg"><div class="score-bar-fill good" style="width:78%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-item-header">
+            <span class="name">并发编程</span>
+            <span class="value" style="color:#667eea">82</span>
+          </div>
+          <div class="score-bar-bg"><div class="score-bar-fill good" style="width:82%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-item-header">
+            <span class="name">沟通与表达</span>
+            <span class="value" style="color:#667eea">80</span>
+          </div>
+          <div class="score-bar-bg"><div class="score-bar-fill good" style="width:80%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-item-header">
+            <span class="name">项目经验深度</span>
+            <span class="value" style="color:#f093fb">75</span>
+          </div>
+          <div class="score-bar-bg"><div class="score-bar-fill average" style="width:75%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-section">
+      <!-- Strengths -->
+      <div class="strengths-card">
+        <h3>&#9989; 核心优势</h3>
+        <div class="strength-item green">
+          <div class="icon">&#128640;</div>
+          <div class="text">
+            <h4>Go 语言功底扎实</h4>
+            <p>对 goroutine、channel、interface 等核心概念理解深入，能熟练运用标准库</p>
+          </div>
+        </div>
+        <div class="strength-item green">
+          <div class="icon">&#128736;</div>
+          <div class="text">
+            <h4>算法实现能力强</h4>
+            <p>LRU Cache 实现思路清晰，代码质量高，考虑了并发安全</p>
+          </div>
+        </div>
+        <div class="strength-item green">
+          <div class="icon">&#128172;</div>
+          <div class="text">
+            <h4>沟通表达清晰</h4>
+            <p>能够清晰地阐述技术方案和设计决策，逻辑性强</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Improvements -->
+      <div class="improvements-card">
+        <h3>&#128161; 改进建议</h3>
+        <div class="strength-item blue">
+          <div class="icon">&#128218;</div>
+          <div class="text">
+            <h4>加强系统设计能力</h4>
+            <p>建议深入学习分布式系统理论，练习高并发场景下的架构设计</p>
+          </div>
+        </div>
+        <div class="strength-item blue">
+          <div class="icon">&#128200;</div>
+          <div class="text">
+            <h4>深入项目经验</h4>
+            <p>面试中可更详细地描述项目中的技术难点和解决方案</p>
+          </div>
+        </div>
+        <div class="strength-item blue">
+          <div class="icon">&#128295;</div>
+          <div class="text">
+            <h4>性能优化意识</h4>
+            <p>建议学习性能调优工具（pprof），培养性能优化的系统性思维</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="timeline-card">
+        <h3>面试时间线</h3>
+        <div class="timeline">
+          <div class="timeline-item completed">
+            <div class="timeline-dot">&#128100;</div>
+            <div class="tl-title">自我介绍</div>
+            <div class="tl-time">14:30 - 14:35</div>
+            <div class="tl-score high">88分</div>
+          </div>
+          <div class="timeline-item completed">
+            <div class="timeline-dot">&#128218;</div>
+            <div class="tl-title">基础知识</div>
+            <div class="tl-time">14:35 - 14:50</div>
+            <div class="tl-score high">92分</div>
+          </div>
+          <div class="timeline-item completed">
+            <div class="timeline-dot">&#128187;</div>
+            <div class="tl-title">编程题</div>
+            <div class="tl-time">14:50 - 15:20</div>
+            <div class="tl-score high">85分</div>
+          </div>
+          <div class="timeline-item completed">
+            <div class="timeline-dot">&#127959;</div>
+            <div class="tl-title">系统设计</div>
+            <div class="tl-time">15:20 - 15:40</div>
+            <div class="tl-score mid">78分</div>
+          </div>
+          <div class="timeline-item completed">
+            <div class="timeline-dot">&#128172;</div>
+            <div class="tl-title">反问环节</div>
+            <div class="tl-time">15:40 - 15:45</div>
+            <div class="tl-score high">80分</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

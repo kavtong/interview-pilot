@@ -1,44 +1,23 @@
-# Go 编译产物
-bin/
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-*.test
-*.out
+# 环境配置文件（包含 API Key，禁止提交）
+.env
 
-# 依赖
-vendor/
+# 编译产物
+server
+interview-pilot
 
-# 数据库文件
-data/*.db
-data/*.db-journal
-data/*.db-wal
-data/*.db-shm
+# 数据文件
+data/
 
-# 前端
-web/node_modules/
-web/dist/
+# 系统文件
+.DS_Store
+Thumbs.db
 
 # IDE
 .idea/
 .vscode/
 *.swp
 *.swo
-*~
-
-# OS
-.DS_Store
-Thumbs.db
-
-# 环境变量
-.env
-.env.local
-
-# 截图源文件（保留PNG，忽略HTML）
-screenshots/*.html
 
 # 临时文件
 *.log
-tmp/
+*.tmp

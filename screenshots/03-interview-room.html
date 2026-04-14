@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>InterviewPilot - 面试室</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #1a1a2e;
+    width: 1440px;
+    height: 900px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Status Bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    background: #16162a;
+    border-bottom: 1px solid #2a2a4a;
+    flex-shrink: 0;
+  }
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .connection-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #4ade80;
+  }
+  .connection-status .dot {
+    width: 8px; height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(74,222,128,0.5);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  .interview-phase {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 14px;
+    background: rgba(102,126,234,0.15);
+    border: 1px solid rgba(102,126,234,0.3);
+    border-radius: 6px;
+    font-size: 13px;
+    color: #667eea;
+    font-weight: 600;
+  }
+  .interview-phase .phase-dot {
+    width: 6px; height: 6px;
+    background: #667eea;
+    border-radius: 50%;
+  }
+  .phase-steps {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .phase-step {
+    width: 24px; height: 4px;
+    border-radius: 2px;
+    background: #2a2a4a;
+  }
+  .phase-step.done { background: #667eea; }
+  .phase-step.current { background: #667eea; width: 40px; }
+
+  .status-center {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .timer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer .icon { font-size: 18px; }
+  .question-count {
+    font-size: 13px;
+    color: #888;
+  }
+  .question-count span { color: #667eea; font-weight: 700; }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-end {
+    padding: 8px 20px;
+    border: 1px solid #f5576c;
+    border-radius: 8px;
+    background: transparent;
+    color: #f5576c;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-end:hover { background: rgba(245,87,108,0.1); }
+
+  /* Main Content */
+  .main-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Chat Panel */
+  .chat-panel {
+    width: 560px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #2a2a4a;
+    background: #16162a;
+  }
+  .chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid #2a2a4a;
+  }
+  .chat-header .interviewer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .interviewer-avatar {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 20px;
+  }
+  .interviewer-info .name {
+    font-size: 15px;
+    font-weight: 700;
+    color: white;
+  }
+  .interviewer-info .role {
+    font-size: 12px;
+    color: #888;
+  }
+  .chat-header .actions {
+    display: flex;
+    gap: 8px;
+  }
+  .action-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1px solid #2a2a4a;
+    background: transparent;
+    color: #888;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .message {
+    display: flex;
+    gap: 12px;
+  }
+  .message.ai { align-self: flex-start; }
+  .message.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-avatar {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .message.ai .msg-avatar {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+  }
+  .message.user .msg-avatar {
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    color: white;
+  }
+  .msg-content {
+    max-width: 420px;
+  }
+  .msg-bubble {
+    padding: 14px 18px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .message.ai .msg-bubble {
+    background: #1e1e3a;
+    color: #e0e0e0;
+    border-top-left-radius: 4px;
+  }
+  .message.user .msg-bubble {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-top-right-radius: 4px;
+  }
+  .msg-time {
+    font-size: 11px;
+    color: #555;
+    margin-top: 6px;
+    padding: 0 4px;
+  }
+  .message.user .msg-time { text-align: right; }
+  .msg-bubble code {
+    background: rgba(102,126,234,0.15);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #667eea;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px 20px;
+  }
+  .typing-dots {
+    display: flex;
+    gap: 4px;
+    padding: 12px 16px;
+    background: #1e1e3a;
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+  }
+  .typing-dots span {
+    width: 6px; height: 6px;
+    background: #667eea;
+    border-radius: 50%;
+    animation: typing 1.4s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .chat-input {
+    padding: 16px 20px;
+    border-top: 1px solid #2a2a4a;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .chat-input input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 1px solid #2a2a4a;
+    border-radius: 12px;
+    background: #1e1e3a;
+    color: white;
+    font-size: 14px;
+    outline: none;
+  }
+  .chat-input input::placeholder { color: #555; }
+  .chat-input input:focus { border-color: #667eea; }
+  .btn-send {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Code Editor Panel */
+  .editor-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #1e1e1e;
+  }
+  .editor-tabs {
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    height: 44px;
+    background: #252526;
+    border-bottom: 1px solid #333;
+    gap: 2px;
+  }
+  .editor-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: #888;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+  .editor-tab.active {
+    color: white;
+    border-bottom-color: #667eea;
+    background: #1e1e1e;
+  }
+  .editor-tab .file-icon { font-size: 14px; }
+  .editor-tab .close { font-size: 12px; opacity: 0.5; margin-left: 8px; }
+
+  .editor-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: #252526;
+    border-bottom: 1px solid #333;
+  }
+  .editor-toolbar .left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .lang-badge {
+    padding: 4px 10px;
+    background: rgba(0,173,216,0.15);
+    border: 1px solid rgba(0,173,216,0.3);
+    border-radius: 4px;
+    font-size: 12px;
+    color: #00add8;
+    font-weight: 600;
+  }
+  .editor-toolbar .right {
+    display: flex;
+    gap: 8px;
+  }
+  .toolbar-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid #444;
+    background: transparent;
+    color: #ccc;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .toolbar-btn.run {
+    background: rgba(74,222,128,0.1);
+    border-color: rgba(74,222,128,0.3);
+    color: #4ade80;
+  }
+  .toolbar-btn.submit {
+    background: rgba(102,126,234,0.1);
+    border-color: rgba(102,126,234,0.3);
+    color: #667eea;
+  }
+
+  .code-area {
+    flex: 1;
+    padding: 16px;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow: auto;
+    color: #d4d4d4;
+  }
+  .code-line {
+    display: flex;
+  }
+  .line-number {
+    width: 48px;
+    text-align: right;
+    padding-right: 16px;
+    color: #555;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .line-content { flex: 1; }
+  .kw { color: #c586c0; }
+  .fn { color: #dcdcaa; }
+  .str { color: #ce9178; }
+  .cmt { color: #6a9955; }
+  .type { color: #4ec9b0; }
+  .num { color: #b5cea8; }
+  .op { color: #d4d4d4; }
+  .pkg { color: #9cdcfe; }
+
+  /* Output Panel */
+  .output-panel {
+    height: 160px;
+    border-top: 1px solid #333;
+    background: #1a1a1a;
+    display: flex;
+    flex-direction: column;
+  }
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: #252526;
+    border-bottom: 1px solid #333;
+  }
+  .output-header .title {
+    font-size: 12px;
+    color: #888;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .output-header .status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #4ade80;
+  }
+  .output-header .status .dot {
+    width: 6px; height: 6px;
+    background: #4ade80;
+    border-radius: 50%;
+  }
+  .output-content {
+    flex: 1;
+    padding: 12px 16px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    color: #d4d4d4;
+    overflow-y: auto;
+  }
+  .output-content .success { color: #4ade80; }
+  .output-content .info { color: #667eea; }
+  .output-content .result { color: #dcdcaa; }
+</style>
+</head>
+<body>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-left">
+      <div class="connection-status">
+        <span class="dot"></span>
+        已连接
+      </div>
+      <div class="interview-phase">
+        <span class="phase-dot"></span>
+        编程题 - 第 2/5 题
+      </div>
+      <div class="phase-steps">
+        <div class="phase-step done"></div>
+        <div class="phase-step current"></div>
+        <div class="phase-step"></div>
+        <div class="phase-step"></div>
+        <div class="phase-step"></div>
+      </div>
+    </div>
+    <div class="status-center">
+      <div class="timer">
+        <span class="icon">&#9201;</span>
+        23:45
+      </div>
+      <div class="question-count">
+        进度 <span>2/5</span>
+      </div>
+    </div>
+    <div class="status-right">
+      <button class="btn-end">结束面试</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main-content">
+    <!-- Chat Panel -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="interviewer">
+          <div class="interviewer-avatar">&#129302;</div>
+          <div class="interviewer-info">
+            <div class="name">Alex · 高级面试官</div>
+            <div class="role">Go 后端 · 温和引导模式</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="action-btn">&#128222;</button>
+          <button class="action-btn">&#128247;</button>
+          <button class="action-btn">&#8942;</button>
+        </div>
+      </div>
+
+      <div class="chat-messages">
+        <!-- AI Message 1 -->
+        <div class="message ai">
+          <div class="msg-avatar">&#129302;</div>
+          <div class="msg-content">
+            <div class="msg-bubble">
+              你好！我是今天的面试官 Alex。很高兴认识你。我们先从自我介绍开始吧，请简单介绍一下你的技术背景和项目经验。
+            </div>
+            <div class="msg-time">14:30:12</div>
+          </div>
+        </div>
+
+        <!-- User Message 1 -->
+        <div class="message user">
+          <div class="msg-avatar">&#128100;</div>
+          <div class="msg-content">
+            <div class="msg-bubble">
+              你好 Alex！我有 3 年 Go 后端开发经验，主要在做微服务架构相关的工作。最近在一家电商公司负责订单系统的重构，使用了 gRPC 和 Kafka。
+            </div>
+            <div class="msg-time">14:31:05</div>
+          </div>
+        </div>
+
+        <!-- AI Message 2 -->
+        <div class="message ai">
+          <div class="msg-avatar">&#129302;</div>
+          <div class="msg-content">
+            <div class="msg-bubble">
+              很好，微服务经验很有价值。接下来我们进入编程环节。请实现一个 <code>LRU Cache</code>，要求：
+              <br><br>
+              1. 支持 <code>Get(key)</code> 和 <code>Put(key, value)</code> 操作
+              <br>
+              2. 时间复杂度均为 O(1)
+              <br>
+              3. 使用 <code>container/list</code> 和 <code>map</code> 实现
+              <br><br>
+              你可以在右侧编辑器中编写代码，完成后点击运行测试。
+            </div>
+            <div class="msg-time">14:32:18</div>
+          </div>
+        </div>
+
+        <!-- User Message 2 -->
+        <div class="message user">
+          <div class="msg-avatar">&#128100;</div>
+          <div class="msg-content">
+            <div class="msg-bubble">
+              好的，我使用双向链表 + 哈希表的方式来实现。链表节点存储 key-value 对，哈希表存储 key 到节点的映射。
+            </div>
+            <div class="msg-time">14:33:42</div>
+          </div>
+        </div>
+
+        <!-- AI Message 3 -->
+        <div class="message ai">
+          <div class="msg-avatar">&#129302;</div>
+          <div class="msg-content">
+            <div class="msg-bubble">
+              思路很清晰！我看到你已经在编辑器中写了代码。运行一下看看结果吧。另外，考虑一下并发安全的场景，如果多个 goroutine 同时访问 Cache 应该怎么处理？
+            </div>
+            <div class="msg-time">14:35:10</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="typing-indicator">
+        <div class="typing-dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <div class="chat-input">
+        <input type="text" placeholder="输入你的回答...">
+        <button class="btn-send">&#10148;</button>
+      </div>
+    </div>
+
+    <!-- Code Editor Panel -->
+    <div class="editor-panel">
+      <div class="editor-tabs">
+        <div class="editor-tab active">
+          <span class="file-icon">&#128196;</span>
+          solution.go
+          <span class="close">&times;</span>
+        </div>
+        <div class="editor-tab">
+          <span class="file-icon">&#128196;</span>
+          solution_test.go
+          <span class="close">&times;</span>
+        </div>
+      </div>
+      <div class="editor-toolbar">
+        <div class="left">
+          <span class="lang-badge">Go</span>
+          <span style="font-size:12px;color:#888">UTF-8</span>
+          <span style="font-size:12px;color:#888">LF</span>
+        </div>
+        <div class="right">
+          <button class="toolbar-btn">&#9112; 格式化</button>
+          <button class="toolbar-btn run">&#9654; 运行</button>
+          <button class="toolbar-btn submit">&#10003; 提交</button>
+        </div>
+      </div>
+      <div class="code-area">
+        <div class="code-line"><span class="line-number"> 1</span><span class="line-content"><span class="kw">package</span> <span class="pkg">main</span></span></div>
+        <div class="code-line"><span class="line-number"> 2</span><span class="line-content"></span></div>
+        <div class="code-line"><span class="line-number"> 3</span><span class="line-content"><span class="kw">import</span> <span class="op">(</span></span></div>
+        <div class="code-line"><span class="line-number"> 4</span><span class="line-content">    <span class="str">"container/list"</span></span></div>
+        <div class="code-line"><span class="line-number"> 5</span><span class="line-content">    <span class="str">"fmt"</span></span></div>
+        <div class="code-line"><span class="line-number"> 6</span><span class="line-content"><span class="op">)</span></span></div>
+        <div class="code-line"><span class="line-number"> 7</span><span class="line-content"></span></div>
+        <div class="code-line"><span class="line-number"> 8</span><span class="line-content"><span class="cmt">// LRUCache LRU缓存结构体</span></span></div>
+        <div class="code-line"><span class="line-number"> 9</span><span class="line-content"><span class="kw">type</span> <span class="type">LRUCache</span> <span class="kw">struct</span> <span class="op">{</span></span></div>
+        <div class="code-line"><span class="line-number">10</span><span class="line-content">    capacity  <span class="type">int</span></span></div>
+        <div class="code-line"><span class="line-number">11</span><span class="line-content">    cache     <span class="kw">map</span>[<span class="type">int</span>]<span class="op">*</span><span class="type">list.Element</span></span></div>
+        <div class="code-line"><span class="line-number">12</span><span class="line-content">    list      <span class="op">*</span><span class="type">list.List</span></span></div>
+        <div class="code-line"><span class="line-number">13</span><span class="line-content"><span class="op">}</span></span></div>
+        <div class="code-line"><span class="line-number">14</span><span class="line-content"></span></div>
+        <div class="code-line"><span class="line-number">15</span><span class="line-content"><span class="kw">type</span> <span class="type">entry</span> <span class="kw">struct</span> <span class="op">{</span></span></div>
+        <div class="code-line"><span class="line-number">16</span><span class="line-content">    key   <span class="type">int</span></span></div>
+        <div class="code-line"><span class="line-number">17</span><span class="line-content">    value <span class="type">int</span></span></div>
+        <div class="code-line"><span class="line-number">18</span><span class="line-content"><span class="op">}</span></span></div>
+        <div class="code-line"><span class="line-number">19</span><span class="line-content"></span></div>
+        <div class="code-line"><span class="line-number">20</span><span class="line-content"><span class="kw">func</span> <span class="fn">Constructor</span><span class="op">(</span>capacity <span class="type">int</span><span class="op">)</span> <span class="type">LRUCache</span> <span class="op">{</span></span></div>
+        <div class="code-line"><span class="line-number">21</span><span class="line-content">    <span class="kw">return</span> <span class="type">LRUCache</span><span class="op">{</span></span></div>
+        <div class="code-line"><span class="line-number">22</span><span class="line-content">        capacity: capacity,</span></div>
+        <div class="code-line"><span class="line-number">23</span><span class="line-content">        cache:    <span class="kw">make</span><span class="op">(</span><span class="kw">map</span>[<span class="type">int</span>]<span class="op">*</span><span class="type">list.Element</span><span class="op">),</span></span></div>
+        <div class="code-line"><span class="line-number">24</span><span class="line-content">        list:     list.<span class="fn">New</span><span class="op">(),</span></span></div>
+        <div class="code-line"><span class="line-number">25</span><span class="line-content">    <span class="op">}</span></span></div>
+        <div class="code-line"><span class="line-number">26</span><span class="line-content"><span class="op">}</span></span></div>
+        <div class="code-line"><span class="line-number">27</span><span class="line-content"></span></div>
+        <div class="code-line"><span class="line-number">28</span><span class="line-content"><span class="kw">func</span> <span class="op">(</span>this <span class="op">*</span><span class="type">LRUCache</span><span class="op">)</span> <span class="fn">Get</span><span class="op">(</span>key <span class="type">int</span><span class="op">)</span> <span class="type">int</span> <span class="op">{</span></span></div>
+        <div class="code-line"><span class="line-number">29</span><span class="line-content">    <span class="kw">if</span> elem<span class="op">,</span> ok <span class="op">:=</span> this.cache<span class="op">[</span>key<span class="op">];</span> ok <span class="op">{</span></span></div>
+        <div class="code-line"><span class="line-number">30</span><span class="line-content">        this.list.<span class="fn">MoveToFront</span><span class="op">(</span>elem<span class="op">)</span></span></div>
+        <div class="code-line"><span class="line-number">31</span><span class="line-content">        <span class="kw">return</span> elem.Value.<span class="op">(</span><span class="op">*</span><span class="type">entry</span><span class="op">).</span>value</span></div>
+        <div class="code-line"><span class="line-number">32</span><span class="line-content">    <span class="op">}</span></span></div>
+        <div class="code-line"><span class="line-number">33</span><span class="line-content">    <span class="kw">return</span> <span class="num">-1</span></span></div>
+        <div class="code-line"><span class="line-number">34</span><span class="line-content"><span class="op">}</span></span></div>
+        <div class="code-line"><span class="line-number">35</span><span class="line-content"></span></div>
+        <div class="code-line"><span class="line-number">36</span><span class="line-content"><span class="kw">func</span> <span class="op">(</span>this <span class="op">*</span><span class="type">LRUCache</span><span class="op">)</span> <span class="fn">Put</span><span class="op">(</span>key<span class="op">,</span> value <span class="type">int</span><span class="op">)</span> <span class="op">{</span></span></div>
+        <div class="code-line"><span class="line-number">37</span><span class="line-content">    <span class="kw">if</span> elem<span class="op">,</span> ok <span class="op">:=</span> this.cache<span class="op">[</span>key<span class="op">];</span> ok <span class="op">{</span></span></div>
+        <div class="code-line"><span class="line-number">38</span><span class="line-content">        this.list.<span class="fn">MoveToFront</span><span class="op">(</span>elem<span class="op">)</span></span></div>
+        <div class="code-line"><span class="line-number">39</span><span class="line-content">        elem.Value.<span class="op">(</span><span class="op">*</span><span class="type">entry</span><span class="op">).</span>value <span class="op">=</span> value</span></div>
+        <div class="code-line"><span class="line-number">40</span><span class="line-content">        <span class="kw">return</span></span></div>
+        <div class="code-line"><span class="line-number">41</span><span class="line-content">    <span class="op">}</span></span></div>
+        <div class="code-line"><span class="line-number">42</span><span class="line-content">    <span class="kw">if</span> this.list.<span class="fn">Len</span><span class="op">()</span> <span class="op">>=</span> this.capacity <span class="op">{</span></span></div>
+        <div class="code-line"><span class="line-number">43</span><span class="line-content">        oldest <span class="op">:=</span> this.list.<span class="fn">Back</span><span class="op">()</span></span></div>
+        <div class="code-line"><span class="line-number">44</span><span class="line-content">        <span class="kw">delete</span><span class="op">(</span>this.cache<span class="op">,</span> oldest.Value.<span class="op">(</span><span class="op">*</span><span class="type">entry</span><span class="op">).</span>key<span class="op">)</span></span></div>
+        <div class="code-line"><span class="line-number">45</span><span class="line-content">        this.list.<span class="fn">Remove</span><span class="op">(</span>oldest<span class="op">)</span></span></div>
+        <div class="code-line"><span class="line-number">46</span><span class="line-content">    <span class="op">}</span></span></div>
+        <div class="code-line"><span class="line-number">47</span><span class="line-content">    entry <span class="op">:=</span> <span class="op">&</span><span class="type">entry</span><span class="op">{</span>key<span class="op">,</span> value<span class="op">}</span></span></div>
+        <div class="code-line"><span class="line-number">48</span><span class="line-content">    elem <span class="op">:=</span> this.list.<span class="fn">PushFront</span><span class="op">(</span>entry<span class="op">)</span></span></div>
+        <div class="code-line"><span class="line-number">49</span><span class="line-content">    this.cache<span class="op">[</span>key<span class="op">]</span> <span class="op">=</span> elem</span></div>
+        <div class="code-line"><span class="line-number">50</span><span class="line-content"><span class="op">}</span></span></div>
+      </div>
+
+      <!-- Output -->
+      <div class="output-panel">
+        <div class="output-header">
+          <span class="title">终端输出</span>
+          <span class="status"><span class="dot"></span>运行成功</span>
+        </div>
+        <div class="output-content">
+          <div><span class="info">go run</span> solution.go</div>
+          <div style="margin-top:8px"><span class="success">=== RUN   TestLRUCache</span></div>
+          <div><span class="success">--- PASS: TestLRUCache (0.00s)</span></div>
+          <div><span class="success">    solution_test.go:32: All tests passed!</span></div>
+          <div><span class="success">PASS</span></div>
+          <div><span class="info">ok      solution    0.002s</span></div>
+          <div style="margin-top:8px"><span class="result">测试用例: 5/5 通过 | 执行时间: 0.002s</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
